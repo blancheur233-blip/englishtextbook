@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>七年级上册英语基础巩固宝典 (2025人教版)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif; /* 更活泼的字体 */
+        }
+        /* 隐藏滚动条但保留功能 */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .card-hover:active {
+            transform: scale(0.98);
+        }
+        /* 连词成句的单词动画 */
+        .word-chip {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-blue-50 text-slate-800 min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        // 图标组件
+        const Icon = ({ name, size = 24, className = "" }) => {
+            useEffect(() => {
+                if (window.lucide) window.lucide.createIcons();
+            }, [name]); 
+            return <i data-lucide={name} width={size} height={size} className={className}></i>;
+        };
+
+        // --- 数据仓库 (基于 2025人教版七上 PDF 完整版) ---
+        const STUDY_DATA = [
+            // --- Starter Unit 1 ---
+            { content: "good morning", meaning: "早上好", type: "phrase", unit: "Starter Unit 1" },
+            { content: "greet people", meaning: "跟人打招呼", type: "phrase", unit: "Starter Unit 1" },
+            { content: "greet each other", meaning: "问候彼此", type: "phrase", unit: "Starter Unit 1" },
+            { content: "call me Emma", meaning: "叫我艾玛", type: "phrase", unit: "Starter Unit 1" },
+            { content: "spell your name", meaning: "拼写你的名字", type: "phrase", unit: "Starter Unit 1" },
+            { content: "look at", meaning: "看", type: "phrase", unit: "Starter Unit 1" },
+            { content: "listen to the conversation", meaning: "听对话", type: "phrase", unit: "Starter Unit 1" },
+            { content: "make up a conversation", meaning: "编对话", type: "phrase", unit: "Starter Unit 1" },
+            { content: "start a conversation", meaning: "开始一段对话", type: "phrase", unit: "Starter Unit 1" },
+            { content: "fill in the blanks", meaning: "填空", type: "phrase", unit: "Starter Unit 1" },
+            { content: "repeat the letters", meaning: "重复这些字母", type: "phrase", unit: "Starter Unit 1" },
+            { content: "use a dictionary", meaning: "使用字典", type: "phrase", unit: "Starter Unit 1" },
+            { content: "sing the song", meaning: "唱这首歌", type: "phrase", unit: "Starter Unit 1" },
+            { content: "as fast as you can", meaning: "越快越好", type: "phrase", unit: "Starter Unit 1" },
+            { content: "let sb do sth", meaning: "让某人做某事", type: "phrase", unit: "Starter Unit 1" },
+            { content: "practise doing sth", meaning: "练习做某事", type: "phrase", unit: "Starter Unit 1" },
+            { content: "match...with...", meaning: "使……和……匹配起来", type: "phrase", unit: "Starter Unit 1" },
+            { content: "PLA", meaning: "中国人民解放军", type: "phrase", unit: "Starter Unit 1" },
+            { content: "VR", meaning: "虚拟现实", type: "phrase", unit: "Starter Unit 1" },
+            { content: "CD", meaning: "光碟", type: "phrase", unit: "Starter Unit 1" },
+            { content: "PRC", meaning: "中华人民共和国", type: "phrase", unit: "Starter Unit 1" },
+            { content: "UN", meaning: "联合国", type: "phrase", unit: "Starter Unit 1" },
+            { content: "How do we greet people?", meaning: "我们如何跟人打招呼?", type: "sentence", unit: "Starter Unit 1" },
+            { content: "Good morning!", meaning: "早上好!", type: "sentence", unit: "Starter Unit 1" },
+            { content: "What's your name?", meaning: "你叫什么名字?", type: "sentence", unit: "Starter Unit 1" },
+            { content: "My name is Emma.", meaning: "我的名字是艾玛。", type: "sentence", unit: "Starter Unit 1" },
+            { content: "May I have your name?", meaning: "我能知道你的名字吗?", type: "sentence", unit: "Starter Unit 1" },
+            { content: "You can call me Emma.", meaning: "你可以叫我艾玛。", type: "sentence", unit: "Starter Unit 1" },
+            { content: "How do you spell your name?", meaning: "你怎样拼写你的名字?", type: "sentence", unit: "Starter Unit 1" },
+            { content: "Nice to meet you.", meaning: "很高兴见到你。", type: "sentence", unit: "Starter Unit 1" },
+            { content: "How are you?", meaning: "你好吗?", type: "sentence", unit: "Starter Unit 1" },
+            { content: "I am fine.", meaning: "我很好。", type: "sentence", unit: "Starter Unit 1" },
+            { content: "It's time for class.", meaning: "上课时间到了。", type: "sentence", unit: "Starter Unit 1" },
+            { content: "Let's go to class.", meaning: "我们去上课吧", type: "sentence", unit: "Starter Unit 1" },
+
+            // --- Starter Unit 2 ---
+            { content: "an eraser", meaning: "一块橡皮", type: "phrase", unit: "Starter Unit 2" },
+            { content: "keep tidy", meaning: "保持整洁", type: "phrase", unit: "Starter Unit 2" },
+            { content: "pay attention to", meaning: "注意", type: "phrase", unit: "Starter Unit 2" },
+            { content: "wake up", meaning: "醒来", type: "phrase", unit: "Starter Unit 2" },
+            { content: "get up too late", meaning: "起床太晚", type: "phrase", unit: "Starter Unit 2" },
+            { content: "fly my kite", meaning: "放风筝", type: "phrase", unit: "Starter Unit 2" },
+            { content: "ride my bike", meaning: "骑我的单车", type: "phrase", unit: "Starter Unit 2" },
+            { content: "come on", meaning: "加油/快点", type: "phrase", unit: "Starter Unit 2" },
+            { content: "come to the front", meaning: "来到前面", type: "phrase", unit: "Starter Unit 2" },
+            { content: "wait a minute", meaning: "等一下", type: "phrase", unit: "Starter Unit 2" },
+            { content: "take turns to do sth", meaning: "轮流做某事", type: "phrase", unit: "Starter Unit 2" },
+            { content: "play the guessing game", meaning: "玩猜谜游戏", type: "phrase", unit: "Starter Unit 2" },
+            { content: "in the box", meaning: "在盒子里", type: "phrase", unit: "Starter Unit 2" },
+            { content: "in your schoolbag", meaning: "在你的书包里", type: "phrase", unit: "Starter Unit 2" },
+            { content: "under the bed", meaning: "在床底下", type: "phrase", unit: "Starter Unit 2" },
+            { content: "on the desk", meaning: "在桌子上", type: "phrase", unit: "Starter Unit 2" },
+            { content: "a pair of shoes", meaning: "一双鞋子", type: "phrase", unit: "Starter Unit 2" },
+            { content: "a piece of paper", meaning: "一张纸", type: "phrase", unit: "Starter Unit 2" },
+            { content: "at nine", meaning: "在九点", type: "phrase", unit: "Starter Unit 2" },
+            { content: "Keep tidy!", meaning: "保持整洁!", type: "sentence", unit: "Starter Unit 2" },
+            { content: "What do you have in your schoolbag?", meaning: "你的书包里有什么?", type: "sentence", unit: "Starter Unit 2" },
+            { content: "I have a cap.", meaning: "我有一顶帽子。", type: "sentence", unit: "Starter Unit 2" },
+            { content: "What colour is the cap?", meaning: "这顶帽子是什么颜色的?", type: "sentence", unit: "Starter Unit 2" },
+            { content: "It's red.", meaning: "它是红色的。", type: "sentence", unit: "Starter Unit 2" },
+            { content: "What colour are the rulers?", meaning: "这些尺子是什么颜色的?", type: "sentence", unit: "Starter Unit 2" },
+            { content: "They're white.", meaning: "它们是白色的。", type: "sentence", unit: "Starter Unit 2" },
+            { content: "A schoolbag is on the desk.", meaning: "一个书包在书桌上。", type: "sentence", unit: "Starter Unit 2" },
+            { content: "A pair of glasses is on her dad's head.", meaning: "一副眼镜在她爸爸的头上。", type: "sentence", unit: "Starter Unit 2" },
+            { content: "Is it in your schoolbag?", meaning: "它在你书包里吗?", type: "sentence", unit: "Starter Unit 2" },
+            { content: "No, it isn't.", meaning: "不,它不在。", type: "sentence", unit: "Starter Unit 2" },
+            { content: "You need to keep your room tidy.", meaning: "你需要保持你的房间整洁。", type: "sentence", unit: "Starter Unit 2" },
+
+            // --- Starter Unit 3 ---
+            { content: "go to the lake", meaning: "去湖边", type: "phrase", unit: "Starter Unit 3" },
+            { content: "sit in the sun", meaning: "坐在阳光下", type: "phrase", unit: "Starter Unit 3" },
+            { content: "listen to music", meaning: "听音乐", type: "phrase", unit: "Starter Unit 3" },
+            { content: "talk about", meaning: "谈论", type: "phrase", unit: "Starter Unit 3" },
+            { content: "tell jokes", meaning: "讲笑话", type: "phrase", unit: "Starter Unit 3" },
+            { content: "have fun", meaning: "玩得开心", type: "phrase", unit: "Starter Unit 3" },
+            { content: "many kinds of", meaning: "许多种类的", type: "phrase", unit: "Starter Unit 3" },
+            { content: "behind the big tree", meaning: "在大树后", type: "phrase", unit: "Starter Unit 3" },
+            { content: "in a yard", meaning: "在一个院子里", type: "phrase", unit: "Starter Unit 3" },
+            { content: "on a farm", meaning: "在一个农场", type: "phrase", unit: "Starter Unit 3" },
+            { content: "apple trees", meaning: "苹果树", type: "phrase", unit: "Starter Unit 3" },
+            { content: "my uncle's farm", meaning: "我叔叔的农场", type: "phrase", unit: "Starter Unit 3" },
+            { content: "black and white cows", meaning: "黑白相间的奶牛", type: "phrase", unit: "Starter Unit 3" },
+            { content: "how many", meaning: "多少", type: "phrase", unit: "Starter Unit 3" },
+            { content: "a picture of your farm", meaning: "你的农场的照片", type: "phrase", unit: "Starter Unit 3" },
+            { content: "What's that?", meaning: "那是什么?", type: "sentence", unit: "Starter Unit 3" },
+            { content: "It's a cat.", meaning: "那是一只猫。", type: "sentence", unit: "Starter Unit 3" },
+            { content: "What are those?", meaning: "那些是什么?", type: "sentence", unit: "Starter Unit 3" },
+            { content: "They're carrot plants.", meaning: "它们是胡萝卜苗。", type: "sentence", unit: "Starter Unit 3" },
+            { content: "What animals does Helen see in the yard?", meaning: "海伦在院子里看到了什么动物?", type: "sentence", unit: "Starter Unit 3" },
+            { content: "How many apple trees do Fu Xing's grandparents have?", meaning: "复兴的爷爷奶奶有多少棵苹果树?", type: "sentence", unit: "Starter Unit 3" },
+            { content: "How many ducks does my uncle have?", meaning: "我叔叔有多少只鸭子?", type: "sentence", unit: "Starter Unit 3" },
+            { content: "You can see many kinds of animals.", meaning: "你可以看到许多种类的动物。", type: "sentence", unit: "Starter Unit 3" },
+            { content: "He has pigs, horses, cows, ducks, sheep and chickens.", meaning: "他有猪、马、牛、鸭子、绵羊和鸡。", type: "sentence", unit: "Starter Unit 3" },
+            { content: "Another duck is behind the big tree.", meaning: "另一只鸭子在那棵大树后面。", type: "sentence", unit: "Starter Unit 3" },
+            { content: "Do you see that red house?", meaning: "你看到那栋红色的房子吗?", type: "sentence", unit: "Starter Unit 3" },
+            { content: "Do you like my uncle's farm?", meaning: "你喜欢我叔叔的农场吗?", type: "sentence", unit: "Starter Unit 3" },
+            { content: "What else can you see on the farm?", meaning: "在农场你还能看到别的什么?", type: "sentence", unit: "Starter Unit 3" },
+
+            // --- Unit 1 You and Me ---
+            { content: "make friends", meaning: "交朋友", type: "phrase", unit: "Unit 1" },
+            { content: "introduce yourself", meaning: "介绍你自己", type: "phrase", unit: "Unit 1" },
+            { content: "get to know", meaning: "认识;了解", type: "phrase", unit: "Unit 1" },
+            { content: "know about", meaning: "了解", type: "phrase", unit: "Unit 1" },
+            { content: "be from", meaning: "来自", type: "phrase", unit: "Unit 1" },
+            { content: "pick out", meaning: "挑选", type: "phrase", unit: "Unit 1" },
+            { content: "play basketball", meaning: "打篮球", type: "phrase", unit: "Unit 1" },
+            { content: "play tennis", meaning: "打网球", type: "phrase", unit: "Unit 1" },
+            { content: "play with...", meaning: "和...一起玩", type: "phrase", unit: "Unit 1" },
+            { content: "compare with", meaning: "与...比较", type: "phrase", unit: "Unit 1" },
+            { content: "speak some Chinese", meaning: "说一些汉语", type: "phrase", unit: "Unit 1" },
+            { content: "live in Chengdu", meaning: "住在成都", type: "phrase", unit: "Unit 1" },
+            { content: "live with her parents", meaning: "和她的父母住在一起", type: "phrase", unit: "Unit 1" },
+            { content: "want to do sth", meaning: "想做某事", type: "phrase", unit: "Unit 1" },
+            { content: "like to do sth", meaning: "喜欢做某事", type: "phrase", unit: "Unit 1" },
+            { content: "need to do", meaning: "需要做", type: "phrase", unit: "Unit 1" },
+            { content: "would like to do", meaning: "想要做,愿意做", type: "phrase", unit: "Unit 1" },
+            { content: "write to me", meaning: "给我写信", type: "phrase", unit: "Unit 1" },
+            { content: "like...a lot / very much", meaning: "非常喜欢...", type: "phrase", unit: "Unit 1" },
+            { content: "full name", meaning: "全名", type: "phrase", unit: "Unit 1" },
+            { content: "last name", meaning: "姓氏", type: "phrase", unit: "Unit 1" },
+            { content: "first name", meaning: "名字", type: "phrase", unit: "Unit 1" },
+            { content: "class teacher", meaning: "班主任", type: "phrase", unit: "Unit 1" },
+            { content: "a pet bird", meaning: "一只宠物鸟", type: "phrase", unit: "Unit 1" },
+            { content: "in the same class", meaning: "在同一个班级", type: "phrase", unit: "Unit 1" },
+            { content: "in the school band", meaning: "在学校乐队", type: "phrase", unit: "Unit 1" },
+            { content: "after school", meaning: "放学以后", type: "phrase", unit: "Unit 1" },
+            { content: "every weekend", meaning: "每个周末", type: "phrase", unit: "Unit 1" },
+            { content: "either or", meaning: "要么……要么……", type: "phrase", unit: "Unit 1" },
+            { content: "Are you Peter?", meaning: "你是Peter吗?", type: "sentence", unit: "Unit 1" },
+            { content: "Are Meimei and Peter in the same class?", meaning: "Meimei和Peter是在同一个班级吗?", type: "sentence", unit: "Unit 1" },
+            { content: "Where is Mr Smith from?", meaning: "Smith先生来自哪里?", type: "sentence", unit: "Unit 1" },
+            { content: "What class are you in?", meaning: "你在什么班级?", type: "sentence", unit: "Unit 1" },
+            { content: "Who's your class teacher?", meaning: "谁是你的班主任?", type: "sentence", unit: "Unit 1" },
+            { content: "How old are you?", meaning: "你多大了?", type: "sentence", unit: "Unit 1" },
+            { content: "Where are you from?", meaning: "你来自于哪里?", type: "sentence", unit: "Unit 1" },
+            { content: "What's your last name?", meaning: "你姓什么?", type: "sentence", unit: "Unit 1" },
+            { content: "Peter's full name is Peter Brown.", meaning: "彼得的全名是彼得·布朗。", type: "sentence", unit: "Unit 1" },
+            { content: "We are in the same class.", meaning: "我们在同一个班级。", type: "sentence", unit: "Unit 1" },
+            { content: "This is my new classmate, Peter.", meaning: "这是我的新同学Peter。", type: "sentence", unit: "Unit 1" },
+            { content: "I live in Singapore with my big family.", meaning: "我和我的大家庭住在新加坡。", type: "sentence", unit: "Unit 1" },
+            { content: "She even speaks some Chinese!", meaning: "她甚至还会说一些中文!", type: "sentence", unit: "Unit 1" },
+            { content: "My favourite sport is tennis.", meaning: "我最喜欢的运动是网球。", type: "sentence", unit: "Unit 1" },
+            { content: "I often play tennis with my friends after school.", meaning: "放学后,我经常跟我的朋友们打网球。", type: "sentence", unit: "Unit 1" },
+            { content: "My favourite food is beef noodles.", meaning: "我最喜欢的食物是牛肉面。", type: "sentence", unit: "Unit 1" },
+            { content: "I play the guitar in the school band.", meaning: "我在学校乐队里弹吉他。", type: "sentence", unit: "Unit 1" },
+            { content: "Would you like to be my friend?", meaning: "你愿意做我的朋友吗?", type: "sentence", unit: "Unit 1" },
+            { content: "Getting to know each other is the first step in making new friends.", meaning: "相互了解是结交新朋友的第一步。", type: "sentence", unit: "Unit 1" },
+
+            // --- Unit 2 We're Family! ---
+            { content: "think of", meaning: "认为", type: "phrase", unit: "Unit 2" },
+            { content: "be like", meaning: "像", type: "phrase", unit: "Unit 2" },
+            { content: "come in", meaning: "进来", type: "phrase", unit: "Unit 2" },
+            { content: "play ping-pong", meaning: "打乒乓球", type: "phrase", unit: "Unit 2" },
+            { content: "play the piano", meaning: "弹钢琴", type: "phrase", unit: "Unit 2" },
+            { content: "play the erhu", meaning: "拉二胡", type: "phrase", unit: "Unit 2" },
+            { content: "play the violin", meaning: "拉小提琴", type: "phrase", unit: "Unit 2" },
+            { content: "spend time doing", meaning: "花时间做某事", type: "phrase", unit: "Unit 2" },
+            { content: "read a lot", meaning: "读书很多", type: "phrase", unit: "Unit 2" },
+            { content: "read me a story", meaning: "给我读一个故事", type: "phrase", unit: "Unit 2" },
+            { content: "wear caps", meaning: "戴帽子", type: "phrase", unit: "Unit 2" },
+            { content: "have long brown hair", meaning: "留着长长的棕色头发", type: "phrase", unit: "Unit 2" },
+            { content: "have fun", meaning: "玩得高兴", type: "phrase", unit: "Unit 2" },
+            { content: "go hiking", meaning: "远足;徒步旅行", type: "phrase", unit: "Unit 2" },
+            { content: "help each other", meaning: "彼此帮助", type: "phrase", unit: "Unit 2" },
+            { content: "like doing/to do sth", meaning: "喜欢做某事", type: "phrase", unit: "Unit 2" },
+            { content: "make sb do", meaning: "使某人做某事", type: "phrase", unit: "Unit 2" },
+            { content: "every day", meaning: "每天", type: "phrase", unit: "Unit 2" },
+            { content: "every week", meaning: "每周", type: "phrase", unit: "Unit 2" },
+            { content: "a lot of/lots of", meaning: "大量;许多", type: "phrase", unit: "Unit 2" },
+            { content: "the meaning of...", meaning: "...的意思", type: "phrase", unit: "Unit 2" },
+            { content: "family tree", meaning: "家谱", type: "phrase", unit: "Unit 2" },
+            { content: "a photo of us", meaning: "我们的一张照片", type: "phrase", unit: "Unit 2" },
+            { content: "the one with the pink hat", meaning: "戴着粉色帽子的那个", type: "phrase", unit: "Unit 2" },
+            { content: "on his knee", meaning: "在他膝盖上;跪着", type: "phrase", unit: "Unit 2" },
+            { content: "on the left", meaning: "在左边", type: "phrase", unit: "Unit 2" },
+            { content: "on the right", meaning: "在右边", type: "phrase", unit: "Unit 2" },
+            { content: "at night", meaning: "在夜晚", type: "phrase", unit: "Unit 2" },
+            { content: "in the middle", meaning: "在中间", type: "phrase", unit: "Unit 2" },
+            { content: "next to", meaning: "紧邻;在...旁边", type: "phrase", unit: "Unit 2" },
+            { content: "Teng Fei and his grandfather play ping-pong every week.", meaning: "腾飞和他的爷爷每周都打乒乓球。", type: "sentence", unit: "Unit 2" },
+            { content: "Teng Fei's grandfather loves sport.", meaning: "腾飞的爷爷喜欢运动。", type: "sentence", unit: "Unit 2" },
+            { content: "They have some nice ping-pong bats.", meaning: "他们有一些好的乒乓球拍。", type: "sentence", unit: "Unit 2" },
+            { content: "Teng Fei's father has a fishing rod.", meaning: "腾飞的爸爸有一个钓鱼竿。", type: "sentence", unit: "Unit 2" },
+            { content: "Do you play the piano?", meaning: "你弹钢琴吗?", type: "sentence", unit: "Unit 2" },
+            { content: "Does your father spend a lot of time fishing?", meaning: "你爸爸花很多时间钓鱼吗?", type: "sentence", unit: "Unit 2" },
+            { content: "Does your mother have a piano?", meaning: "你妈妈有一架钢琴吗?", type: "sentence", unit: "Unit 2" },
+            { content: "What does family mean to you?", meaning: "家庭对你来说意味着什么?", type: "sentence", unit: "Unit 2" },
+            { content: "Whose are they?", meaning: "它们是谁的?", type: "sentence", unit: "Unit 2" },
+            { content: "Whose fishing rods are those?", meaning: "那些是谁的钓鱼竿?", type: "sentence", unit: "Unit 2" },
+            { content: "He spends a lot of time fishing.", meaning: "他花费许多时间钓鱼。", type: "sentence", unit: "Unit 2" },
+            { content: "She can play it really well.", meaning: "她能弹它弹得真的很好。", type: "sentence", unit: "Unit 2" },
+            { content: "He is really funny, and he often makes us laugh.", meaning: "他真的很有趣,并且他经常让我们大笑。", type: "sentence", unit: "Unit 2" },
+            { content: "I'm not tall or short.", meaning: "我不高也不矮。", type: "sentence", unit: "Unit 2" },
+            { content: "How many people are there in your family?", meaning: "你家里有多少口人?", type: "sentence", unit: "Unit 2" },
+            { content: "What are they like?", meaning: "他们怎么样?", type: "sentence", unit: "Unit 2" },
+            { content: "What do they each like?", meaning: "他们各自喜欢什么?", type: "sentence", unit: "Unit 2" },
+            { content: "They often say I'm their favourite grandchildren...", meaning: "他们经常说我是他们最喜欢的孙女...", type: "sentence", unit: "Unit 2" },
+            { content: "My dad's favourite sport is football.", meaning: "我爸爸最喜爱的运动是足球。", type: "sentence", unit: "Unit 2" },
+            { content: "Next to him is my mum.", meaning: "紧挨着他的是我妈妈。", type: "sentence", unit: "Unit 2" },
+
+            // --- Unit 3 My School ---
+            { content: "in front of", meaning: "在...前面", type: "phrase", unit: "Unit 3" },
+            { content: "across from", meaning: "在对面", type: "phrase", unit: "Unit 3" },
+            { content: "between...and...", meaning: "在...和...之间", type: "phrase", unit: "Unit 3" },
+            { content: "at the back of", meaning: "在...后面", type: "phrase", unit: "Unit 3" },
+            { content: "at school", meaning: "在学校", type: "phrase", unit: "Unit 3" },
+            { content: "in the classroom", meaning: "在教室里", type: "phrase", unit: "Unit 3" },
+            { content: "on the wall", meaning: "在墙上", type: "phrase", unit: "Unit 3" },
+            { content: "on the sports field", meaning: "在运动场上", type: "phrase", unit: "Unit 3" },
+            { content: "raise the flag", meaning: "升旗", type: "phrase", unit: "Unit 3" },
+            { content: "do exercises", meaning: "做体操", type: "phrase", unit: "Unit 3" },
+            { content: "change seats", meaning: "换座位", type: "phrase", unit: "Unit 3" },
+            { content: "reply to one's email", meaning: "回复某人的邮件", type: "phrase", unit: "Unit 3" },
+            { content: "answer your question", meaning: "回答你的问题", type: "phrase", unit: "Unit 3" },
+            { content: "put up", meaning: "张贴;搭建", type: "phrase", unit: "Unit 3" },
+            { content: "put...in...", meaning: "把...放在...里", type: "phrase", unit: "Unit 3" },
+            { content: "share...with...", meaning: "与...分享...", type: "phrase", unit: "Unit 3" },
+            { content: "be different from", meaning: "与...不一样", type: "phrase", unit: "Unit 3" },
+            { content: "be similar to", meaning: "与...相像", type: "phrase", unit: "Unit 3" },
+            { content: "thanks for", meaning: "为...感谢", type: "phrase", unit: "Unit 3" },
+            { content: "sounds fun", meaning: "听起来很有趣", type: "phrase", unit: "Unit 3" },
+            { content: "tell sb about sth", meaning: "告诉某人关于某事", type: "phrase", unit: "Unit 3" },
+            { content: "in the morning", meaning: "早上", type: "phrase", unit: "Unit 3" },
+            { content: "every Monday", meaning: "每周一", type: "phrase", unit: "Unit 3" },
+            { content: "every week", meaning: "每周", type: "phrase", unit: "Unit 3" },
+            { content: "most of the time", meaning: "大半部分时间", type: "phrase", unit: "Unit 3" },
+            { content: "many kinds of", meaning: "许多种类的", type: "phrase", unit: "Unit 3" },
+            { content: "how about", meaning: "怎么样", type: "phrase", unit: "Unit 3" },
+            { content: "bye for now", meaning: "再见", type: "phrase", unit: "Unit 3" },
+            { content: "a group of", meaning: "一群...", type: "phrase", unit: "Unit 3" },
+            { content: "Where is the library?", meaning: "图书馆在哪里?", type: "sentence", unit: "Unit 3" },
+            { content: "It is behind the classroom building.", meaning: "它在教学楼的后面。", type: "sentence", unit: "Unit 3" },
+            { content: "Where are the bookcases?", meaning: "书柜在哪里?", type: "sentence", unit: "Unit 3" },
+            { content: "They are next to the window.", meaning: "他们在窗户旁边。", type: "sentence", unit: "Unit 3" },
+            { content: "Is there a whiteboard in your classroom?", meaning: "在你们教室里有一块白板吗?", type: "sentence", unit: "Unit 3" },
+            { content: "Are there any lockers?", meaning: "有没有储物柜?", type: "sentence", unit: "Unit 3" },
+            { content: "There is a shop between the teachers' building and the science building.", meaning: "在教师大楼和科技楼之间有一间商店。", type: "sentence", unit: "Unit 3" },
+            { content: "There are some trees in front of the sports field.", meaning: "在运动场的前面有一些树。", type: "sentence", unit: "Unit 3" },
+            { content: "The teachers' building is across from the school hall.", meaning: "教师办公楼在学校礼堂的对面。", type: "sentence", unit: "Unit 3" },
+            { content: "It's a special way to start the week.", meaning: "这是开始一周的一种特别方式。", type: "sentence", unit: "Unit 3" },
+            { content: "We spend most of our time in the classroom.", meaning: "我们在教室里度过了大部分的时间。", type: "sentence", unit: "Unit 3" },
+            { content: "What's your new classroom like?", meaning: "你的新教室什么样?", type: "sentence", unit: "Unit 3" },
+            { content: "How about your school?", meaning: "你的学校怎么样?", type: "sentence", unit: "Unit 3" },
+            { content: "How is Peter's school similar to yours?", meaning: "彼得的学校和你的学校有多相似?", type: "sentence", unit: "Unit 3" },
+
+            // --- Unit 4 My Favourite Subject ---
+            { content: "be late for", meaning: "迟到", type: "phrase", unit: "Unit 4" },
+            { content: "come on", meaning: "快点", type: "phrase", unit: "Unit 4" },
+            { content: "learn about", meaning: "了解;学习;知道", type: "phrase", unit: "Unit 4" },
+            { content: "learn sth from...", meaning: "从...中学某物", type: "phrase", unit: "Unit 4" },
+            { content: "listen to", meaning: "听;倾听", type: "phrase", unit: "Unit 4" },
+            { content: "walk to school", meaning: "走着去上学", type: "phrase", unit: "Unit 4" },
+            { content: "work out", meaning: "计算出;解决", type: "phrase", unit: "Unit 4" },
+            { content: "take notes", meaning: "做笔记", type: "phrase", unit: "Unit 4" },
+            { content: "write down", meaning: "写下", type: "phrase", unit: "Unit 4" },
+            { content: "do a survey", meaning: "做一个调查", type: "phrase", unit: "Unit 4" },
+            { content: "give a report", meaning: "作报告", type: "phrase", unit: "Unit 4" },
+            { content: "work hard", meaning: "努力工作", type: "phrase", unit: "Unit 4" },
+            { content: "give a reason", meaning: "给出一个理由", type: "phrase", unit: "Unit 4" },
+            { content: "give another idea", meaning: "给出另一个主意", type: "phrase", unit: "Unit 4" },
+            { content: "draw pictures", meaning: "画画", type: "phrase", unit: "Unit 4" },
+            { content: "feel like", meaning: "感觉像", type: "phrase", unit: "Unit 4" },
+            { content: "be good with...", meaning: "善于应付...的", type: "phrase", unit: "Unit 4" },
+            { content: "be good at...", meaning: "擅长...", type: "phrase", unit: "Unit 4" },
+            { content: "help sb wih sth", meaning: "帮助某人做某事", type: "phrase", unit: "Unit 4" },
+            { content: "make sb do sth", meaning: "使某人做某事", type: "phrase", unit: "Unit 4" },
+            { content: "make ... +adj.", meaning: "使...怎么样", type: "phrase", unit: "Unit 4" },
+            { content: "next class", meaning: "下节课", type: "phrase", unit: "Unit 4" },
+            { content: "in class", meaning: "课堂上", type: "phrase", unit: "Unit 4" },
+            { content: "in the future", meaning: "将来;未来", type: "phrase", unit: "Unit 4" },
+            { content: "in this term", meaning: "在这个学期", type: "phrase", unit: "Unit 4" },
+            { content: "in one's life", meaning: "在某人的生活中", type: "phrase", unit: "Unit 4" },
+            { content: "all kinds of", meaning: "各种各样的", type: "phrase", unit: "Unit 4" },
+            { content: "the same as", meaning: "和...一样", type: "phrase", unit: "Unit 4" },
+            { content: "the importance of", meaning: "...的重要性", type: "phrase", unit: "Unit 4" },
+            { content: "I have art and geography today.", meaning: "我今天有美术和地理课。", type: "sentence", unit: "Unit 4" },
+            { content: "English is important, and my English teacher is really nice.", meaning: "英语很重要,我的英语老师真的很好。", type: "sentence", unit: "Unit 4" },
+            { content: "Biology is difficult but important.", meaning: "生物学很难,但很重要。", type: "sentence", unit: "Unit 4" },
+            { content: "History is my favourite subject, but my sister doesn't like it.", meaning: "历史是我最喜欢的科目,但是我妹妹不喜欢它。", type: "sentence", unit: "Unit 4" },
+            { content: "I like Chinese because it's fun.", meaning: "我喜欢中文,因为它很有趣。", type: "sentence", unit: "Unit 4" },
+            { content: "He doesn't like maths because it's boring to him.", meaning: "他不喜欢数学,因为数学对他来说很无聊。", type: "sentence", unit: "Unit 4" },
+            { content: "What's your favourite subject?", meaning: "你最喜欢的学科是什么?", type: "sentence", unit: "Unit 4" },
+            { content: "My favourite subject is history.", meaning: "我最喜欢的学科是历史。", type: "sentence", unit: "Unit 4" },
+            { content: "Why do you like history?", meaning: "你为什么喜欢历史?", type: "sentence", unit: "Unit 4" },
+            { content: "Because it's interesting to learn about the past.", meaning: "因为了解过去很有趣。", type: "sentence", unit: "Unit 4" },
+            { content: "What do you think of your school subjects?", meaning: "你认为你的学校科目怎么样?", type: "sentence", unit: "Unit 4" },
+            { content: "What subjects do you have that day?", meaning: "那天你有什么科目?", type: "sentence", unit: "Unit 4" },
+            { content: "What subjects do you like?", meaning: "你喜欢什么科目?", type: "sentence", unit: "Unit 4" },
+            { content: "What can you learn from different subjects?", meaning: "你能从不同的学科中学到什么?", type: "sentence", unit: "Unit 4" },
+            { content: "He lets us play all kinds of interesting instruments.", meaning: "他让我们演奏各种各样有趣的乐器。", type: "sentence", unit: "Unit 4" },
+            { content: "It feels like magic and is really fun.", meaning: "它感觉就像魔法一样,而且真的很有趣。", type: "sentence", unit: "Unit 4" },
+            { content: "Sometimes it's difficult to remember all the information.", meaning: "有时候要记住所有的信息是很困难的。", type: "sentence", unit: "Unit 4" },
+
+            // --- Unit 5 Fun Clubs ---
+            { content: "science club", meaning: "科学俱乐部", type: "phrase", unit: "Unit 5" },
+            { content: "drama club", meaning: "戏剧俱乐部", type: "phrase", unit: "Unit 5" },
+            { content: "art club", meaning: "艺术俱乐部", type: "phrase", unit: "Unit 5" },
+            { content: "music club", meaning: "音乐俱乐部", type: "phrase", unit: "Unit 5" },
+            { content: "chess club", meaning: "国际象棋俱乐部", type: "phrase", unit: "Unit 5" },
+            { content: "start a club", meaning: "成立一个俱乐部", type: "phrase", unit: "Unit 5" },
+            { content: "ping-pong club", meaning: "乒乓球俱乐部", type: "phrase", unit: "Unit 5" },
+            { content: "play Chinese chess", meaning: "下中国象棋", type: "phrase", unit: "Unit 5" },
+            { content: "play chess", meaning: "下国际象棋", type: "phrase", unit: "Unit 5" },
+            { content: "play the drums", meaning: "敲鼓", type: "phrase", unit: "Unit 5" },
+            { content: "play musical instruments", meaning: "演奏乐器", type: "phrase", unit: "Unit 5" },
+            { content: "read with feeling", meaning: "有感情地朗读", type: "phrase", unit: "Unit 5" },
+            { content: "paint well", meaning: "画得好", type: "phrase", unit: "Unit 5" },
+            { content: "climb trees", meaning: "爬树", type: "phrase", unit: "Unit 5" },
+            { content: "run fast", meaning: "跑得快", type: "phrase", unit: "Unit 5" },
+            { content: "act out stories", meaning: "表演故事", type: "phrase", unit: "Unit 5" },
+            { content: "speak French", meaning: "说法语", type: "phrase", unit: "Unit 5" },
+            { content: "open your mind", meaning: "开阔你的思维", type: "phrase", unit: "Unit 5" },
+            { content: "take photos", meaning: "拍照", type: "phrase", unit: "Unit 5" },
+            { content: "collect plants and insects", meaning: "收集植物和昆虫", type: "phrase", unit: "Unit 5" },
+            { content: "cook for my family", meaning: "为我的家人做饭", type: "phrase", unit: "Unit 5" },
+            { content: "be good at doing sth", meaning: "擅长做某事", type: "phrase", unit: "Unit 5" },
+            { content: "be interested in", meaning: "对...感兴趣", type: "phrase", unit: "Unit 5" },
+            { content: "fall in love with", meaning: "爱上...", type: "phrase", unit: "Unit 5" },
+            { content: "learn to do", meaning: "学习做", type: "phrase", unit: "Unit 5" },
+            { content: "join sb", meaning: "加入某人", type: "phrase", unit: "Unit 5" },
+            { content: "email sb at", meaning: "给某人发电子邮件到", type: "phrase", unit: "Unit 5" },
+            { content: "at home", meaning: "在家", type: "phrase", unit: "Unit 5" },
+            { content: "right under your nose", meaning: "就在你眼皮底下", type: "phrase", unit: "Unit 5" },
+            { content: "on Wednesday", meaning: "在星期三", type: "phrase", unit: "Unit 5" },
+            { content: "every Sunday afternoon", meaning: "每周日下午", type: "phrase", unit: "Unit 5" },
+            { content: "more than", meaning: "多于,超过", type: "phrase", unit: "Unit 5" },
+            { content: "Can you play ping-pong?", meaning: "你会打乒乓球吗?", type: "sentence", unit: "Unit 5" },
+            { content: "Can he play the violin?", meaning: "他会拉小提琴吗?", type: "sentence", unit: "Unit 5" },
+            { content: "Can they play chess?", meaning: "他们会下国际象棋吗?", type: "sentence", unit: "Unit 5" },
+            { content: "I can run fast, but I can't swim.", meaning: "我能跑得快,但我不会游泳。", type: "sentence", unit: "Unit 5" },
+            { content: "Emma can sing well, but she can't play any musical instruments.", meaning: "艾玛唱得很好,但她不会演奏任何乐器。", type: "sentence", unit: "Unit 5" },
+            { content: "What club do you want to join?", meaning: "你想参加什么俱乐部?", type: "sentence", unit: "Unit 5" },
+            { content: "I want to join the sport club.", meaning: "我想参加运动俱乐部。", type: "sentence", unit: "Unit 5" },
+            { content: "What instruments can you play?", meaning: "你会演奏什么乐器?", type: "sentence", unit: "Unit 5" },
+            { content: "What can you learn from a book club?", meaning: "你能从读书俱乐部中学到什么?", type: "sentence", unit: "Unit 5" },
+            { content: "How do you choose a school club?", meaning: "你如何选择一个学校俱乐部?", type: "sentence", unit: "Unit 5" },
+            { content: "Here's some good news!", meaning: "这儿有一些好消息!", type: "sentence", unit: "Unit 5" },
+            { content: "I'm good at telling stories. I often act out stories with my brother at home.", meaning: "我擅长讲故事,经常在家里和哥哥演故事。", type: "sentence", unit: "Unit 5" },
+            { content: "Let's learn to cook your favorite Chinese food.", meaning: "让我们学习做你最喜欢的中国食物。", type: "sentence", unit: "Unit 5" },
+            { content: "Books can open your mind and make you think.", meaning: "书籍可以开阔你的思维并让你思考。", type: "sentence", unit: "Unit 5" },
+            { content: "Discover wildlife right under your nose.", meaning: "就在你眼前发现野生动物。", type: "sentence", unit: "Unit 5" },
+
+            // --- Unit 6 A Day in the Life ---
+            { content: "make use of", meaning: "使用;利用", type: "phrase", unit: "Unit 6" },
+            { content: "get up", meaning: "起床;站起", type: "phrase", unit: "Unit 6" },
+            { content: "brush teeth", meaning: "刷牙", type: "phrase", unit: "Unit 6" },
+            { content: "take a shower", meaning: "淋浴", type: "phrase", unit: "Unit 6" },
+            { content: "get dressed", meaning: "穿衣服", type: "phrase", unit: "Unit 6" },
+            { content: "have breakfast/lunch/dinner", meaning: "吃早/中/晚餐", type: "phrase", unit: "Unit 6" },
+            { content: "go to bed", meaning: "上床睡觉", type: "phrase", unit: "Unit 6" },
+            { content: "go to school", meaning: "去上学", type: "phrase", unit: "Unit 6" },
+            { content: "get to school", meaning: "到达学校", type: "phrase", unit: "Unit 6" },
+            { content: "go home", meaning: "回家", type: "phrase", unit: "Unit 6" },
+            { content: "get home", meaning: "到家", type: "phrase", unit: "Unit 6" },
+            { content: "stay at school", meaning: "待在学校", type: "phrase", unit: "Unit 6" },
+            { content: "go to work", meaning: "去上班", type: "phrase", unit: "Unit 6" },
+            { content: "get off work", meaning: "下班", type: "phrase", unit: "Unit 6" },
+            { content: "go back to", meaning: "回到...", type: "phrase", unit: "Unit 6" },
+            { content: "do one's homework", meaning: "做作业", type: "phrase", unit: "Unit 6" },
+            { content: "play sport", meaning: "做运动", type: "phrase", unit: "Unit 6" },
+            { content: "play football", meaning: "踢足球", type: "phrase", unit: "Unit 6" },
+            { content: "read books", meaning: "读书", type: "phrase", unit: "Unit 6" },
+            { content: "watch a film", meaning: "看电影", type: "phrase", unit: "Unit 6" },
+            { content: "do some reading", meaning: "读书", type: "phrase", unit: "Unit 6" },
+            { content: "prepare sth for", meaning: "为...准备某物", type: "phrase", unit: "Unit 6" },
+            { content: "find out", meaning: "找出,查明", type: "phrase", unit: "Unit 6" },
+            { content: "watch TV", meaning: "看电视", type: "phrase", unit: "Unit 6" },
+            { content: "listen to the news", meaning: "听新闻", type: "phrase", unit: "Unit 6" },
+            { content: "talk with", meaning: "和...交谈", type: "phrase", unit: "Unit 6" },
+            { content: "save time", meaning: "节省时间", type: "phrase", unit: "Unit 6" },
+            { content: "have class", meaning: "上课", type: "phrase", unit: "Unit 6" },
+            { content: "before class", meaning: "课前", type: "phrase", unit: "Unit 6" },
+            { content: "on a school day", meaning: "在上学日", type: "phrase", unit: "Unit 6" },
+            { content: "on Monday afternoon", meaning: "在星期一的下午", type: "phrase", unit: "Unit 6" },
+            { content: "after dinner", meaning: "晚饭后", type: "phrase", unit: "Unit 6" },
+            { content: "how long", meaning: "多长;多长时间", type: "phrase", unit: "Unit 6" },
+            { content: "what time", meaning: "什么时间", type: "phrase", unit: "Unit 6" },
+            { content: "in the afternoon", meaning: "在下午", type: "phrase", unit: "Unit 6" },
+            { content: "in your free time", meaning: "在你的空闲时间", type: "phrase", unit: "Unit 6" },
+            { content: "for a while", meaning: "一会儿", type: "phrase", unit: "Unit 6" },
+            { content: "after that", meaning: "在那以后;然后", type: "phrase", unit: "Unit 6" },
+            { content: "on duty", meaning: "值班", type: "phrase", unit: "Unit 6" },
+            { content: "a 10-minute walk", meaning: "步行10分钟", type: "phrase", unit: "Unit 6" },
+            { content: "in the field", meaning: "在田地里", type: "phrase", unit: "Unit 6" },
+            { content: "in a small village", meaning: "在一个小村庄里", type: "phrase", unit: "Unit 6" },
+            { content: "at weekends", meaning: "在周末", type: "phrase", unit: "Unit 6" },
+            { content: "another four hours", meaning: "另外四个小时", type: "phrase", unit: "Unit 6" },
+            { content: "a quarter to two", meaning: "一点四十五分", type: "phrase", unit: "Unit 6" },
+            { content: "at half past nine", meaning: "在九点半", type: "phrase", unit: "Unit 6" },
+            { content: "every Tuesday morning", meaning: "每个星期二早上", type: "phrase", unit: "Unit 6" },
+            { content: "It's time for to do", meaning: "是做...的时候", type: "phrase", unit: "Unit 6" },
+            { content: "What time do you usually get up?", meaning: "你通常几点起床?", type: "sentence", unit: "Unit 6" },
+            { content: "I usually get up at 6:30a.m.", meaning: "我通常早上6点半起床。", type: "sentence", unit: "Unit 6" },
+            { content: "What time does Tom usually go to bed?", meaning: "汤姆通常几点睡觉?", type: "sentence", unit: "Unit 6" },
+            { content: "He usually goes to bed at 9:30 p.m.", meaning: "他通常在晚上9点半睡觉。", type: "sentence", unit: "Unit 6" },
+            { content: "When do they go to the music club?", meaning: "他们什么时候去音乐俱乐部?", type: "sentence", unit: "Unit 6" },
+            { content: "They go on Monday afternoons.", meaning: "他们星期一下午去。", type: "sentence", unit: "Unit 6" },
+            { content: "What do you do after dinner?", meaning: "你晚饭后干什么?", type: "sentence", unit: "Unit 6" },
+            { content: "Sometimes I read books or do my homework.", meaning: "有时候我看书或做作业。", type: "sentence", unit: "Unit 6" },
+            { content: "What does Peter do before breakfast?", meaning: "彼得在早餐前做什么?", type: "sentence", unit: "Unit 6" },
+            { content: "He brushes his teeth and takes a shower.", meaning: "他刷牙和洗澡。", type: "sentence", unit: "Unit 6" },
+            { content: "Early to bed, early to rise.", meaning: "早睡早起。", type: "sentence", unit: "Unit 6" },
+            { content: "It's only a 10-minute walk.", meaning: "这仅仅是10分钟的步行路程。", type: "sentence", unit: "Unit 6" },
+            { content: "Each lesson is 45 minutes long and there's a break between lessons.", meaning: "每节课45分钟,两节课之间有休息时间。", type: "sentence", unit: "Unit 6" },
+            { content: "The afternoon lessons begin at 12:30 and finish at 2:15.", meaning: "下午的课在12点30分开始,在2点15分结束。", type: "sentence", unit: "Unit 6" },
+            { content: "It's time for me to go to bed.", meaning: "到我睡觉的时间了。", type: "sentence", unit: "Unit 6" },
+            { content: "How do you spend your school day?", meaning: "你如何度过你的上学日?", type: "sentence", unit: "Unit 6" },
+            { content: "How long does Tom stay at school?", meaning: "汤姆在学校待多久?", type: "sentence", unit: "Unit 6" },
+            { content: "How different are people's daily routines?", meaning: "人们的日常生活有多大的不同呢?", type: "sentence", unit: "Unit 6" },
+            { content: "That's an important part of my everyday life.", meaning: "那是我日常生活的一个重要部分。", type: "sentence", unit: "Unit 6" },
+            { content: "After that, he goes back to work for another four hours.", meaning: "在那之后,他回去又工作了四个小时。", type: "sentence", unit: "Unit 6" },
+            { content: "To plan time is to save time.", meaning: "规划时间就是节省时间。", type: "sentence", unit: "Unit 6" },
+
+            // --- Unit 7 Happy Birthday! ---
+            { content: "have a sale", meaning: "促销;大减价", type: "phrase", unit: "Unit 7" },
+            { content: "go ahead", meaning: "说吧", type: "phrase", unit: "Unit 7" },
+            { content: "sing a song", meaning: "唱一首歌", type: "phrase", unit: "Unit 7" },
+            { content: "eat birthday noodles", meaning: "吃生日面条", type: "phrase", unit: "Unit 7" },
+            { content: "have a birthday cake", meaning: "吃生日蛋糕", type: "phrase", unit: "Unit 7" },
+            { content: "make a wish", meaning: "许愿", type: "phrase", unit: "Unit 7" },
+            { content: "have a party", meaning: "举办聚会", type: "phrase", unit: "Unit 7" },
+            { content: "blow out", meaning: "吹灭", type: "phrase", unit: "Unit 7" },
+            { content: "plant a tree", meaning: "种一棵树", type: "phrase", unit: "Unit 7" },
+            { content: "buy sth for sb", meaning: "给某人买某物", type: "phrase", unit: "Unit 7" },
+            { content: "help sb do sth", meaning: "帮助某人做某事", type: "phrase", unit: "Unit 7" },
+            { content: "watch sb do sth", meaning: "看某人做某事", type: "phrase", unit: "Unit 7" },
+            { content: "give sb sth", meaning: "给某人某物", type: "phrase", unit: "Unit 7" },
+            { content: "how much", meaning: "多少钱", type: "phrase", unit: "Unit 7" },
+            { content: "for example", meaning: "例如", type: "phrase", unit: "Unit 7" },
+            { content: "on that day", meaning: "在那天", type: "phrase", unit: "Unit 7" },
+            { content: "every year", meaning: "每年", type: "phrase", unit: "Unit 7" },
+            { content: "next time", meaning: "下次", type: "phrase", unit: "Unit 7" },
+            { content: "a symbol of", meaning: "...的象征", type: "phrase", unit: "Unit 7" },
+            { content: "something different", meaning: "一些不同的东西", type: "phrase", unit: "Unit 7" },
+            { content: "When is your birthday?", meaning: "你的生日是什么时候?", type: "sentence", unit: "Unit 7" },
+            { content: "It's on 2nd August.", meaning: "是在8月2日。", type: "sentence", unit: "Unit 7" },
+            { content: "How old are you?", meaning: "你多大了?", type: "sentence", unit: "Unit 7" },
+            { content: "I'm 12.", meaning: "我十二岁。", type: "sentence", unit: "Unit 7" },
+            { content: "What do you want to do on her birthday?", meaning: "她生日那天你想做什么?", type: "sentence", unit: "Unit 7" },
+            { content: "I want to sing a song for her.", meaning: "我想为她唱首歌。", type: "sentence", unit: "Unit 7" },
+            { content: "How much are those oranges?", meaning: "那些橘子多少钱?", type: "sentence", unit: "Unit 7" },
+            { content: "Six yuan a kilo.", meaning: "六元一公斤。", type: "sentence", unit: "Unit 7" },
+            { content: "How many kilos do you want?", meaning: "你想要几公斤?", type: "sentence", unit: "Unit 7" },
+            { content: "I want five kilos.", meaning: "我要五公斤。", type: "sentence", unit: "Unit 7" },
+            { content: "How many balloons do you want?", meaning: "你想要多少个气球?", type: "sentence", unit: "Unit 7" },
+            { content: "How do we celebrate birthdays?", meaning: "我们怎么庆祝生日?", type: "sentence", unit: "Unit 7" },
+            { content: "Can I help you?", meaning: "我能帮您吗?", type: "sentence", unit: "Unit 7" },
+            { content: "How much is this birthday cake?", meaning: "这个生日蛋糕多少钱?", type: "sentence", unit: "Unit 7" },
+            { content: "It's 85 yuan.", meaning: "85元。", type: "sentence", unit: "Unit 7" },
+            { content: "What's the total?", meaning: "总共多少?", type: "sentence", unit: "Unit 7" },
+            { content: "165 yuan.", meaning: "165元。", type: "sentence", unit: "Unit 7" },
+            { content: "How old is your father?", meaning: "你爸爸多大?", type: "sentence", unit: "Unit 7" },
+            { content: "He is 45 years old.", meaning: "他45岁了。", type: "sentence", unit: "Unit 7" },
+            { content: "When is your mum's birthday?", meaning: "你妈妈的生日是在什么时候?", type: "sentence", unit: "Unit 7" },
+            { content: "It's on 15th July.", meaning: "是在7月15日。", type: "sentence", unit: "Unit 7" },
+            { content: "It's fun to look at the marks later.", meaning: "以后再看标记是很有趣的。", type: "sentence", unit: "Unit 7" },
+            { content: "It's a great idea to plant a tree for your birthday!", meaning: "为你的生日种一棵树是个好主意!", type: "sentence", unit: "Unit 7" }
+        ];
+
+        // --- 逻辑辅助函数 ---
+        const getRandomItems = (arr, count) => {
+            const shuffled = [...arr].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, count);
+        };
+
+        const uniqueUnits = ["All", ...new Set(STUDY_DATA.map(i => i.unit))];
+
+        // 1. 连连看题目生成
+        const generateMatchQuestions = () => {
+            const selected = getRandomItems(STUDY_DATA, 5);
+            return [{
+                type: "match",
+                items: selected,
+                question: "Connect the English with its Chinese meaning.",
+                instruction: "点击英语，再点击对应的中文",
+                explanation: "请复习列表中的对应关系。"
+            }];
+        };
+
+        // 2. 选词填空
+        const generateFillQuestions = () => {
+            const phrases = STUDY_DATA.filter(i => i.type === 'phrase' && i.content.includes(' '));
+            const selected = getRandomItems(phrases, 8);
+            
+            return selected.map(item => {
+                const words = item.content.split(' ');
+                const blankIndex = Math.floor(Math.random() * words.length);
+                const answer = words[blankIndex];
+                const questionParts = [...words];
+                questionParts[blankIndex] = "______";
+                
+                const distractors = getRandomItems(phrases.filter(p => p !== item), 3)
+                                    .map(p => p.content.split(' ')[0]);
+                const options = [answer, ...distractors].sort(() => 0.5 - Math.random());
+
+                return {
+                    type: "choice_fill",
+                    question: `${questionParts.join(' ')}`,
+                    subQuestion: `(${item.meaning})`,
+                    options: options,
+                    answer: answer,
+                    explanation: `【短语】${item.content} : ${item.meaning}`
+                };
+            });
+        };
+
+        // 3. 连词成句
+        const generateScrambleQuestions = (limit = 5) => {
+            const sentences = STUDY_DATA.filter(i => i.type === 'sentence');
+            const selected = getRandomItems(sentences, limit);
+
+            return selected.map(item => {
+                const cleanContent = item.content.replace(/[.,?!]/g, "");
+                const words = cleanContent.split(/\s+/);
+                const shuffledWords = [...words].sort(() => 0.5 - Math.random());
+
+                return {
+                    type: "scramble",
+                    question: "Put the words in the correct order.",
+                    chinese: item.meaning,
+                    words: shuffledWords,
+                    answer: item.content,
+                    correctOrder: words,
+                    explanation: `【原句】${item.content}`
+                };
+            });
+        };
+
+        // 4. 含义选择
+        const generateMeaningQuestions = () => {
+            const selected = getRandomItems(STUDY_DATA, 10);
+            return selected.map(item => {
+                const distractors = getRandomItems(STUDY_DATA.filter(i => i !== item), 3).map(i => i.meaning);
+                const options = [item.meaning, ...distractors].sort(() => 0.5 - Math.random());
+                return {
+                    type: "choice_meaning",
+                    question: item.content,
+                    options: options,
+                    answer: item.meaning,
+                    explanation: `【记忆】${item.content} = ${item.meaning}`
+                };
+            });
+        };
+
+        // 5. 拼写练习 (New)
+        const generateSpellingQuestions = () => {
+            // 优先选择短语类型的词汇 (通常较短，适合拼写)
+            const spellableItems = STUDY_DATA.filter(i => i.type === 'phrase');
+            const selected = getRandomItems(spellableItems, 5);
+            
+            return selected.map(item => ({
+                type: "spelling",
+                question: "Spell the English phrase",
+                chinese: item.meaning,
+                answer: item.content,
+                explanation: `【正确拼写】${item.content}`
+            }));
+        };
+
+        // 6. 单元测试 (New)
+        const generateTestQuestions = (unitName) => {
+            // 过滤单元
+            const unitItems = STUDY_DATA.filter(i => i.unit === unitName);
+            // 随机取10个
+            const selected = getRandomItems(unitItems, 10);
+            
+            return selected.map(item => {
+                // 根据类型生成不同题目
+                if (item.type === 'sentence') {
+                    // 句子 -> 连词成句
+                    const cleanContent = item.content.replace(/[.,?!]/g, "");
+                    const words = cleanContent.split(/\s+/);
+                    const shuffledWords = [...words].sort(() => 0.5 - Math.random());
+                    return {
+                        type: "scramble",
+                        question: "Put the words in the correct order.",
+                        chinese: item.meaning,
+                        words: shuffledWords,
+                        answer: item.content,
+                        correctOrder: words,
+                        explanation: `【原句】${item.content}`
+                    };
+                } else if (item.content.includes(' ')) {
+                    // 短语 -> 选词填空 (如果包含空格)
+                    const words = item.content.split(' ');
+                    const blankIndex = Math.floor(Math.random() * words.length);
+                    const answer = words[blankIndex];
+                    const questionParts = [...words];
+                    questionParts[blankIndex] = "______";
+                    // 混淆项
+                    const distractors = getRandomItems(STUDY_DATA.filter(p => p !== item && p.type === 'phrase'), 3).map(p => p.content.split(' ')[0]);
+                    const options = [answer, ...distractors].sort(() => 0.5 - Math.random());
+                    return {
+                        type: "choice_fill",
+                        question: `${questionParts.join(' ')}`,
+                        subQuestion: `(${item.meaning})`,
+                        options: options,
+                        answer: answer,
+                        explanation: `【短语】${item.content} : ${item.meaning}`
+                    };
+                } else {
+                    // 单词/短语 -> 含义选择
+                    const distractors = getRandomItems(STUDY_DATA.filter(i => i !== item), 3).map(i => i.meaning);
+                    const options = [item.meaning, ...distractors].sort(() => 0.5 - Math.random());
+                    return {
+                        type: "choice_meaning",
+                        question: item.content,
+                        options: options,
+                        answer: item.meaning,
+                        explanation: `【记忆】${item.content} = ${item.meaning}`
+                    };
+                }
+            });
+        };
+
+
+        // --- 主程序 ---
+        function App() {
+            // --- 登录状态管理 ---
+            const [isLoggedIn, setIsLoggedIn] = useState(false);
+            const [loginUser, setLoginUser] = useState("");
+            const [loginPass, setLoginPass] = useState("");
+            const [loginError, setLoginError] = useState("");
+            
+            // --- 管理员状态管理 ---
+            const [showAdminLogin, setShowAdminLogin] = useState(false);
+            const [adminUser, setAdminUser] = useState("");
+            const [adminPass, setAdminPass] = useState("");
+            const [isAdminVerified, setIsAdminVerified] = useState(false);
+            const [adminError, setAdminError] = useState("");
+
+            // --- 动态密码生成逻辑 ---
+            const getDailyPassword = useMemo(() => {
+                const date = new Date();
+                const y = date.getFullYear();
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const d = String(date.getDate()).padStart(2, '0');
+                const dateStr = `${y}${m}${d}`; // e.g. "20231027"
+                const dateDisplay = `${y}年${m}月${d}日`;
+                
+                // 简单的伪随机数算法 (使用日期字符串作为种子)
+                // 确保同一天生成的密码固定
+                let hash = 0;
+                for (let i = 0; i < dateStr.length; i++) {
+                    const char = dateStr.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash; // Convert to 32bit integer
+                }
+                
+                // 线性同余生成器 (Linear Congruential Generator)
+                const seed = Math.abs(hash);
+                const a = 1664525;
+                const c = 1013904223;
+                const m_val = 4294967296;
+                
+                // 迭代一次，混合一下
+                let nextSeed = (a * seed + c) % m_val;
+                
+                // 取后6位作为密码 (100000 - 999999)
+                const password = Math.floor((nextSeed / m_val) * 900000) + 100000;
+                
+                return { 
+                    code: password.toString(), 
+                    date: dateDisplay 
+                };
+            }, []); // 空依赖数组，只在组件挂载时计算一次（如果日期变更需要刷新页面）
+
+            const handleLogin = (e) => {
+                e.preventDefault();
+                // 只要密码匹配即可，用户名随意
+                if (loginPass === getDailyPassword.code) {
+                    setIsLoggedIn(true);
+                    setLoginError("");
+                } else {
+                    setLoginError("动态密码错误，请检查今日日期或联系管理员");
+                }
+            };
+
+            const handleAdminVerify = (e) => {
+                e.preventDefault();
+                if (adminUser === "blancheur" && adminPass === "19198100") {
+                    setIsAdminVerified(true);
+                    setAdminError("");
+                } else {
+                    setAdminError("管理员账号或密码错误");
+                }
+            };
+
+            const [activeTab, setActiveTab] = useState('menu');
+            const [quizSet, setQuizSet] = useState([]);
+            const [currentQIndex, setCurrentQIndex] = useState(0);
+            const [score, setScore] = useState(0);
+            const [feedback, setFeedback] = useState(null);
+            const [showResults, setShowResults] = useState(false);
+            
+            // 连词成句专用状态
+            const [scrambleUserOrder, setScrambleUserOrder] = useState([]); 
+            
+            // 连连看专用状态
+            const [matchedPairs, setMatchedPairs] = useState([]);
+            const [selectedId, setSelectedId] = useState(null);
+
+            // 拼写练习专用状态
+            const [spellingInput, setSpellingInput] = useState("");
+
+            // 搜索/筛选状态
+            const [searchQuery, setSearchQuery] = useState("");
+            const [selectedUnit, setSelectedUnit] = useState("All");
+
+            // 单元测试选择状态
+            const [showUnitSelector, setShowUnitSelector] = useState(false);
+
+            const resetQuizState = () => {
+                setCurrentQIndex(0);
+                setScore(0);
+                setFeedback(null);
+                setShowResults(false);
+                setScrambleUserOrder([]);
+                setMatchedPairs([]);
+                setSelectedId(null);
+                setSpellingInput("");
+            }
+
+            const startQuiz = (mode, unitName = null) => {
+                let questions = [];
+                if (mode === 'meaning') questions = generateMeaningQuestions();
+                if (mode === 'fill') questions = generateFillQuestions();
+                if (mode === 'scramble') questions = generateScrambleQuestions();
+                if (mode === 'match') questions = generateMatchQuestions();
+                if (mode === 'spelling') questions = generateSpellingQuestions();
+                if (mode === 'test' && unitName) questions = generateTestQuestions(unitName);
+
+                if (questions.length === 0) {
+                    alert("该单元题目不足，请选择其他单元！");
+                    return;
+                }
+                
+                setQuizSet(questions);
+                setActiveTab('quiz');
+                resetQuizState();
+                setShowUnitSelector(false); // 关闭选择器
+            };
+
+            const handleNext = () => {
+                if (currentQIndex < quizSet.length - 1) {
+                    setCurrentQIndex(prev => prev + 1);
+                    setFeedback(null);
+                    setScrambleUserOrder([]);
+                    setMatchedPairs([]);
+                    setSelectedId(null);
+                    setSpellingInput("");
+                } else {
+                    setShowResults(true);
+                }
+            };
+
+            // 处理选择题答案
+            const handleChoiceAnswer = (option) => {
+                const q = quizSet[currentQIndex];
+                if (option === q.answer) {
+                    setScore(s => s + 10);
+                    setFeedback({ type: 'success', msg: 'Great! 答对了!', expl: q.explanation });
+                } else {
+                    setFeedback({ type: 'error', msg: 'Oops! 试试再记一下', expl: q.explanation });
+                }
+            };
+
+            // 处理拼写提交
+            const handleSpellingSubmit = () => {
+                const q = quizSet[currentQIndex];
+                const cleanInput = spellingInput.trim().toLowerCase();
+                const cleanAnswer = q.answer.trim().toLowerCase();
+                
+                if (cleanInput === cleanAnswer) {
+                    setScore(s => s + 20);
+                    setFeedback({ type: 'success', msg: 'Correct! 拼写正确!', expl: q.explanation });
+                } else {
+                    setFeedback({ type: 'error', msg: '拼写有误，请看正确答案', expl: q.explanation });
+                }
+            };
+
+            // 处理连词成句
+            const handleScrambleWordClick = (word, index, isSource) => {
+                if (feedback) return; 
+                
+                if (isSource) {
+                    setScrambleUserOrder([...scrambleUserOrder, word]);
+                } else {
+                    const newOrder = [...scrambleUserOrder];
+                    newOrder.splice(index, 1);
+                    setScrambleUserOrder(newOrder);
+                }
+            };
+
+            const checkScramble = () => {
+                const q = quizSet[currentQIndex];
+                const userSentence = scrambleUserOrder.join(" ");
+                const correctClean = q.correctOrder.join(" ");
+                
+                if (userSentence === correctClean) {
+                    setScore(s => s + 20);
+                    setFeedback({ type: 'success', msg: 'Perfect! 完美组合!', expl: q.explanation });
+                } else {
+                    setFeedback({ type: 'error', msg: '顺序有点不对哦', expl: q.explanation });
+                }
+            };
+
+            // 处理连连看
+            const handleMatchClick = (id, text, isLeft) => {
+                if (matchedPairs.includes(id)) return;
+                if (selectedId === id) { setSelectedId(null); return; }
+
+                if (selectedId === null) {
+                    setSelectedId(id);
+                } else {
+                    const q = quizSet[currentQIndex];
+                    const item1 = q.items.find(i => i.content === id || i.meaning === id);
+                    const item2 = q.items.find(i => i.content === selectedId || i.meaning === selectedId);
+                    
+                    const isPair = (item1 && item2 && item1 === item2);
+
+                    if (isPair) {
+                        setMatchedPairs(prev => [...prev, id, selectedId]);
+                        setScore(s => s + 4);
+                        if (matchedPairs.length + 2 >= q.items.length * 2) {
+                             setTimeout(() => setFeedback({ type: 'success', msg: '全部消除! Well done!', expl: "恭喜完成本轮配对！" }), 500);
+                        }
+                    } 
+                    setSelectedId(null);
+                }
+            };
+
+            const filteredData = useMemo(() => {
+                return STUDY_DATA.filter(item => {
+                    const matchText = (item.content + item.meaning).toLowerCase().includes(searchQuery.toLowerCase());
+                    const matchUnit = selectedUnit === "All" || item.unit === selectedUnit;
+                    return matchText && matchUnit;
+                });
+            }, [searchQuery, selectedUnit]);
+
+            // 渲染组件：登录界面
+            const renderLogin = () => (
+                <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-100 to-indigo-100">
+                    <div className="bg-white p-8 rounded-3xl shadow-xl w-full max-w-md animate-in fade-in zoom-in duration-300">
+                        <div className="text-center mb-8">
+                            <div className="inline-block p-4 rounded-full bg-blue-50 text-blue-600 mb-4">
+                                <Icon name="lock-keyhole" size={40} />
+                            </div>
+                            <h1 className="text-2xl font-bold text-slate-800">欢迎回来</h1>
+                            <p className="text-slate-500">七年级英语基础巩固宝典</p>
+                            <p className="text-xs text-blue-400 mt-2 font-mono">📅 {getDailyPassword.date}</p>
+                        </div>
+
+                        <form onSubmit={handleLogin} className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-bold text-slate-700 mb-1">账号 (任意)</label>
+                                <input 
+                                    type="text" 
+                                    value={loginUser}
+                                    onChange={(e) => setLoginUser(e.target.value)}
+                                    className="w-full p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none transition-all"
+                                    placeholder="请输入您的姓名"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold text-slate-700 mb-1">动态密码</label>
+                                <input 
+                                    type="password" 
+                                    value={loginPass}
+                                    onChange={(e) => setLoginPass(e.target.value)}
+                                    className="w-full p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none transition-all"
+                                    placeholder="请输入今日动态密码"
+                                />
+                            </div>
+
+                            {loginError && (
+                                <div className="p-3 rounded-lg bg-red-50 text-red-500 text-sm font-bold flex items-center gap-2">
+                                    <Icon name="alert-circle" size={16} />
+                                    {loginError}
+                                </div>
+                            )}
+
+                            <button type="submit" className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-200 transition-all active:scale-[0.98]">
+                                立即登录
+                            </button>
+                        </form>
+
+                        <div className="mt-6 pt-6 border-t border-slate-100 text-center">
+                            {!isAdminVerified ? (
+                                !showAdminLogin ? (
+                                    <button 
+                                        onClick={() => setShowAdminLogin(true)}
+                                        className="text-xs text-slate-400 hover:text-blue-500 underline"
+                                    >
+                                        忘记密码？管理员查看今日口令
+                                    </button>
+                                ) : (
+                                    <form onSubmit={handleAdminVerify} className="bg-slate-50 p-4 rounded-xl border border-slate-200 animate-in fade-in slide-in-from-bottom-2">
+                                        <div className="text-xs font-bold text-slate-500 mb-2">管理员验证</div>
+                                        <input 
+                                            type="text" 
+                                            value={adminUser}
+                                            onChange={(e) => setAdminUser(e.target.value)}
+                                            placeholder="管理员账号"
+                                            className="w-full mb-2 p-2 text-sm rounded border border-slate-300"
+                                        />
+                                        <input 
+                                            type="password" 
+                                            value={adminPass}
+                                            onChange={(e) => setAdminPass(e.target.value)}
+                                            placeholder="管理员密码"
+                                            className="w-full mb-2 p-2 text-sm rounded border border-slate-300"
+                                        />
+                                        {adminError && <div className="text-xs text-red-500 mb-2">{adminError}</div>}
+                                        <div className="flex gap-2">
+                                            <button 
+                                                type="button" 
+                                                onClick={() => {setShowAdminLogin(false); setAdminError("");}}
+                                                className="flex-1 py-1 text-xs text-slate-500 bg-white border border-slate-300 rounded hover:bg-slate-100"
+                                            >
+                                                取消
+                                            </button>
+                                            <button 
+                                                type="submit" 
+                                                className="flex-1 py-1 text-xs text-white bg-slate-600 rounded hover:bg-slate-700"
+                                            >
+                                                查看
+                                            </button>
+                                        </div>
+                                    </form>
+                                )
+                            ) : (
+                                <div className="p-3 bg-slate-50 rounded-lg border border-dashed border-slate-300 animate-in zoom-in">
+                                    <p className="text-xs font-bold text-slate-500 uppercase mb-1">今日动态密码 (Daily Code)</p>
+                                    <p className="text-xl font-black text-slate-800 tracking-widest font-mono select-all">
+                                        {getDailyPassword.code}
+                                    </p>
+                                    <p className="text-[10px] text-slate-400 mt-1">请妥善保管，切勿泄露</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+
+            // 如果未登录，只显示登录界面
+            if (!isLoggedIn) {
+                return renderLogin();
+            }
+
+            // 渲染组件：主菜单
+            const renderMenu = () => (
+                <div className="max-w-4xl mx-auto pt-8 px-4 pb-20">
+                    <div className="text-center mb-8">
+                        <h1 className="text-3xl font-extrabold text-blue-600 flex justify-center items-center gap-2 mb-2">
+                            <Icon name="graduation-cap" size={36} />
+                            <span>七年级英语加油站</span>
+                        </h1>
+                        <p className="text-slate-500">每天进步一点点 | 2025人教版</p>
+                    </div>
+
+                    {showUnitSelector ? (
+                        <div className="bg-white rounded-3xl p-6 shadow-xl max-w-md mx-auto animate-in zoom-in duration-200">
+                            <h2 className="text-xl font-bold mb-4 text-center">请选择测试单元</h2>
+                            <div className="grid grid-cols-1 gap-2">
+                                {uniqueUnits.filter(u => u !== 'All').map(unit => (
+                                    <button 
+                                        key={unit}
+                                        onClick={() => startQuiz('test', unit)}
+                                        className="w-full py-3 px-4 rounded-xl border-2 border-slate-100 hover:border-blue-400 hover:bg-blue-50 font-bold text-left transition-all"
+                                    >
+                                        {unit}
+                                    </button>
+                                ))}
+                            </div>
+                            <button onClick={() => setShowUnitSelector(false)} className="mt-4 w-full py-2 text-slate-400 font-bold">取消</button>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <MenuCard 
+                                title="📖 单词宝典 (Study)" 
+                                desc="随时查阅，朗读背诵"
+                                color="bg-white border-blue-200 text-blue-600"
+                                onClick={() => setActiveTab('study')}
+                            />
+                            <MenuCard 
+                                title="📝 单元测试 (Test)" 
+                                desc="选单元，测10题 (含句子)"
+                                color="bg-white border-indigo-200 text-indigo-600"
+                                onClick={() => setShowUnitSelector(true)}
+                                iconName="clipboard-list"
+                            />
+                            <MenuCard 
+                                title="✍️ 拼写练习 (Spell)" 
+                                desc="看中文写英文，每次5题"
+                                color="bg-white border-teal-200 text-teal-600"
+                                onClick={() => startQuiz('spelling')}
+                                iconName="keyboard"
+                            />
+                            <MenuCard 
+                                title="🧩 连连看 (Match)" 
+                                desc="中英配对，消除游戏"
+                                color="bg-white border-green-200 text-green-600"
+                                onClick={() => startQuiz('match')}
+                            />
+                            <MenuCard 
+                                title="⚡ 选词填空 (Fill)" 
+                                desc="补全短语，强化记忆"
+                                color="bg-white border-purple-200 text-purple-600"
+                                onClick={() => startQuiz('fill')}
+                            />
+                            <MenuCard 
+                                title="🔨 连词成句 (Build)" 
+                                desc="拖动单词，组建句子"
+                                color="bg-white border-orange-200 text-orange-600"
+                                onClick={() => startQuiz('scramble')}
+                            />
+                             <MenuCard 
+                                title="🚀 快速测验 (Quiz)" 
+                                desc="看英语选中文，快速刷题"
+                                color="bg-white border-pink-200 text-pink-600"
+                                onClick={() => startQuiz('meaning')}
+                            />
+                        </div>
+                    )}
+                </div>
+            );
+
+            // 渲染组件：单词表
+            const renderStudy = () => (
+                <div className="max-w-4xl mx-auto pt-4 px-4 pb-20">
+                    <div className="sticky top-[64px] z-10 bg-blue-50 py-2">
+                        <div className="flex gap-2 mb-4">
+                            <div className="relative flex-1">
+                                <Icon name="search" size={18} className="absolute left-3 top-3 text-gray-400"/>
+                                <input 
+                                    className="w-full pl-10 pr-4 py-2 rounded-xl border-none shadow-sm focus:ring-2 ring-blue-300" 
+                                    placeholder="搜索单词或意思..."
+                                    value={searchQuery}
+                                    onChange={e => setSearchQuery(e.target.value)}
+                                />
+                            </div>
+                            <select 
+                                className="px-4 py-2 rounded-xl border-none shadow-sm bg-white"
+                                value={selectedUnit}
+                                onChange={e => setSelectedUnit(e.target.value)}
+                            >
+                                {uniqueUnits.map(u => <option key={u} value={u}>{u === 'All' ? '全部单元' : u}</option>)}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="grid gap-3">
+                        {filteredData.map((item, idx) => (
+                            <div key={idx} className="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-400 flex justify-between items-center">
+                                <div>
+                                    <h3 className="text-lg font-bold text-slate-800">{item.content}</h3>
+                                    <p className="text-slate-500">{item.meaning}</p>
+                                </div>
+                                <div className="text-right">
+                                    <span className={`text-xs px-2 py-1 rounded ${
+                                        item.type === 'sentence' ? 'bg-orange-100 text-orange-600' : 'bg-green-100 text-green-600'
+                                    }`}>{item.type === 'sentence' ? '句子' : '短语'}</span>
+                                    <p className="text-xs text-gray-300 mt-1">{item.unit}</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+
+            // 渲染组件：题目区域
+            const renderQuiz = () => {
+                const q = quizSet[currentQIndex];
+                const isDone = feedback !== null;
+
+                return (
+                    <div className="max-w-2xl mx-auto pt-6 px-4 pb-20">
+                        <div className="flex justify-between items-center mb-6">
+                            <div className="text-sm font-bold text-slate-400">Question {currentQIndex + 1} / {quizSet.length}</div>
+                            <div className="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full font-bold text-sm flex items-center gap-1">
+                                <Icon name="star" size={14} fill="currentColor"/> {score}
+                            </div>
+                        </div>
+
+                        {/* 题目卡片 */}
+                        <div className="bg-white rounded-3xl p-6 shadow-lg mb-6 text-center relative overflow-hidden">
+                            <div className="absolute top-0 left-0 w-full h-2 bg-blue-400"></div>
+                            
+                            {/* 拼写题逻辑 */}
+                            {q.type === 'spelling' ? (
+                                <div>
+                                    <div className="mb-8">
+                                        <p className="text-slate-400 font-bold uppercase text-xs mb-2 tracking-widest">SPELLING</p>
+                                        <h2 className="text-2xl font-bold text-slate-800">{q.chinese}</h2>
+                                    </div>
+                                    
+                                    <div className="mb-6 relative">
+                                        <input 
+                                            type="text" 
+                                            disabled={isDone}
+                                            value={spellingInput}
+                                            onChange={(e) => setSpellingInput(e.target.value)}
+                                            onKeyDown={(e) => e.key === 'Enter' && !isDone && handleSpellingSubmit()}
+                                            className="w-full p-4 text-center text-xl font-bold rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none placeholder:text-slate-300"
+                                            placeholder="Type English here..."
+                                            autoComplete="off"
+                                            autoCorrect="off"
+                                            autoCapitalize="off"
+                                        />
+                                        {!isDone && spellingInput.length === 0 && (
+                                            <div className="mt-2 text-xs text-slate-400">
+                                                提示: 首字母是 <span className="font-bold text-blue-500 uppercase">{q.answer[0]}</span>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {!isDone && (
+                                        <button 
+                                            onClick={handleSpellingSubmit}
+                                            disabled={!spellingInput}
+                                            className="w-full py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg disabled:opacity-50 disabled:shadow-none"
+                                        >
+                                            提交 (Submit)
+                                        </button>
+                                    )}
+                                </div>
+                            ) : q.type === 'match' ? (
+                                <div>
+                                    <h2 className="text-xl font-bold mb-2 text-slate-700">{q.question}</h2>
+                                    <p className="text-sm text-slate-400 mb-4">{q.instruction}</p>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="flex flex-col gap-2">
+                                            {q.items.map((item, i) => (
+                                                <button 
+                                                    key={'L'+i}
+                                                    disabled={matchedPairs.includes(item.content)}
+                                                    onClick={() => handleMatchClick(item.content, item.content, true)}
+                                                    className={`p-3 rounded-xl border-2 text-sm font-bold transition-all ${
+                                                        matchedPairs.includes(item.content) ? 'opacity-0' :
+                                                        selectedId === item.content ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-slate-100 bg-slate-50'
+                                                    }`}
+                                                >
+                                                    {item.content}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <div className="flex flex-col gap-2">
+                                            {[...q.items].sort((a,b)=>a.meaning.length - b.meaning.length).map((item, i) => (
+                                                <button 
+                                                    key={'R'+i}
+                                                    disabled={matchedPairs.includes(item.meaning)}
+                                                    onClick={() => handleMatchClick(item.meaning, item.meaning, false)}
+                                                    className={`p-3 rounded-xl border-2 text-sm font-bold transition-all ${
+                                                        matchedPairs.includes(item.meaning) ? 'opacity-0' :
+                                                        selectedId === item.meaning ? 'border-green-500 bg-green-50 text-green-600' : 'border-slate-100 bg-slate-50'
+                                                    }`}
+                                                >
+                                                    {item.meaning}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    {isDone && <button onClick={handleNext} className="mt-4 w-full py-3 bg-blue-500 text-white rounded-xl font-bold animate-bounce">下一题</button>}
+                                </div>
+                            ) : q.type === 'scramble' ? (
+                                <div>
+                                    <p className="text-slate-500 font-medium mb-1">请组句：</p>
+                                    <h2 className="text-xl font-bold text-blue-600 mb-6">{q.chinese}</h2>
+                                    
+                                    <div className="min-h-[60px] bg-slate-100 rounded-xl p-2 mb-6 flex flex-wrap gap-2 justify-center items-center border-2 border-dashed border-slate-300">
+                                        {scrambleUserOrder.map((word, idx) => (
+                                            <button key={idx} onClick={() => handleScrambleWordClick(word, idx, false)} className="bg-white px-3 py-2 rounded-lg shadow-sm font-bold text-slate-700 animate-in fade-in zoom-in duration-200">
+                                                {word}
+                                            </button>
+                                        ))}
+                                        {scrambleUserOrder.length === 0 && <span className="text-slate-400 text-sm">点击下方单词...</span>}
+                                    </div>
+
+                                    <div className="flex flex-wrap gap-2 justify-center mb-6">
+                                        {q.words.map((word, idx) => {
+                                            const usedCount = scrambleUserOrder.filter(w => w === word).length;
+                                            const totalCount = q.words.filter(w => w === word).length;
+                                            const isUsed = usedCount >= totalCount;
+
+                                            return (
+                                                <button 
+                                                    key={idx} 
+                                                    disabled={isDone || isUsed}
+                                                    onClick={() => handleScrambleWordClick(word, idx, true)}
+                                                    className={`px-3 py-2 rounded-lg font-bold border-b-4 transition-all active:border-b-0 active:translate-y-1 ${
+                                                        isUsed ? 'bg-slate-200 text-slate-300 border-slate-200' : 'bg-blue-100 text-blue-700 border-blue-300 hover:bg-blue-200'
+                                                    }`}
+                                                >
+                                                    {word}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    
+                                    {!isDone && (
+                                        <button 
+                                            onClick={checkScramble}
+                                            disabled={scrambleUserOrder.length === 0}
+                                            className="w-full py-3 rounded-xl bg-blue-600 text-white font-bold shadow-lg disabled:opacity-50 disabled:shadow-none"
+                                        >
+                                            检查答案 (Check)
+                                        </button>
+                                    )}
+                                </div>
+                            ) : (
+                                // Choice & Fill Logic
+                                <div>
+                                    {q.type === 'choice_fill' ? (
+                                        <div className="mb-6">
+                                            <h2 className="text-2xl font-bold text-slate-800 mb-2">{q.question}</h2>
+                                            <p className="text-slate-500">{q.subQuestion}</p>
+                                        </div>
+                                    ) : (
+                                        <h2 className="text-2xl font-bold text-slate-800 mb-8">{q.question}</h2>
+                                    )}
+
+                                    <div className="grid gap-3">
+                                        {q.options.map((opt, i) => (
+                                            <button
+                                                key={i}
+                                                disabled={isDone}
+                                                onClick={() => handleChoiceAnswer(opt)}
+                                                className={`py-4 px-6 rounded-xl text-left font-bold text-lg border-2 transition-all ${
+                                                    isDone && opt === q.answer ? 'bg-green-100 border-green-500 text-green-700' :
+                                                    isDone && opt !== q.answer ? 'opacity-50' :
+                                                    'bg-slate-50 border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-slate-700'
+                                                }`}
+                                            >
+                                                {opt}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* 反馈区域 */}
+                        {feedback && (
+                            <div className={`p-5 rounded-2xl animate-in slide-in-from-bottom-5 fade-in duration-300 ${
+                                feedback.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-900'
+                            }`}>
+                                <div className="flex items-center gap-2 mb-2">
+                                    <Icon name={feedback.type === 'success' ? 'party-popper' : 'alert-circle'} />
+                                    <span className="font-bold text-lg">{feedback.msg}</span>
+                                </div>
+                                <p className="text-sm opacity-90 mb-4">{feedback.expl}</p>
+                                <button onClick={handleNext} className="w-full py-3 bg-white/50 hover:bg-white/80 rounded-xl font-bold transition-colors text-inherit">
+                                    {currentQIndex < quizSet.length - 1 ? 'Next Question →' : 'See Results →'}
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            const renderResults = () => {
+                const isGreat = score > (quizSet.length * 5); // 简单判断
+                return (
+                    <div className="max-w-md mx-auto pt-10 px-4 text-center">
+                        <div className="bg-white rounded-3xl p-8 shadow-xl">
+                            <div className="mb-6 inline-block p-6 rounded-full bg-blue-50 text-blue-500">
+                                <Icon name={isGreat ? "trophy" : "thumbs-up"} size={64} />
+                            </div>
+                            <h2 className="text-2xl font-bold text-slate-800 mb-2">
+                                {isGreat ? "太棒了！" : "继续加油！"}
+                            </h2>
+                            <p className="text-slate-500 mb-6">本次得分: <span className="text-3xl font-black text-blue-600">{score}</span></p>
+                            
+                            <div className="space-y-3">
+                                <button onClick={() => setActiveTab('menu')} className="w-full py-3 bg-slate-100 text-slate-600 font-bold rounded-xl">
+                                    返回主菜单
+                                </button>
+                                <button onClick={() => setActiveTab('study')} className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl shadow-lg shadow-blue-200">
+                                    去复习单词
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="min-h-screen bg-blue-50 pb-safe">
+                    {/* Top Bar */}
+                    <div className="bg-white shadow-sm sticky top-0 z-20 px-4 py-3 flex justify-between items-center">
+                        <div className="font-bold text-lg text-blue-600 flex items-center gap-2 cursor-pointer" onClick={() => setActiveTab('menu')}>
+                            <Icon name="book-open-check" size={24}/> 
+                            <span className="hidden sm:inline">English Master</span>
+                        </div>
+                        <div className="flex gap-4 items-center">
+                            <span className="text-xs text-slate-400 hidden sm:inline">已登录: {loginUser}</span>
+                            <button onClick={() => setIsLoggedIn(false)} className="text-sm font-bold text-slate-400 hover:text-red-500">
+                                退出
+                            </button>
+                        </div>
+                    </div>
+
+                    {activeTab === 'menu' && renderMenu()}
+                    {activeTab === 'study' && renderStudy()}
+                    {activeTab === 'quiz' && !showResults && renderQuiz()}
+                    {activeTab === 'quiz' && showResults && renderResults()}
+                </div>
+            );
+        }
+
+        const MenuCard = ({ title, desc, color, onClick, iconName }) => (
+            <button onClick={onClick} className={`text-left p-6 rounded-2xl border-b-4 shadow-sm hover:shadow-md transition-all active:scale-[0.98] ${color} h-full`}>
+                <div className="flex justify-between items-start mb-2">
+                    <h3 className="text-xl font-bold">{title}</h3>
+                    {iconName && <Icon name={iconName} size={20} className="opacity-50" />}
+                </div>
+                <p className="text-sm opacity-80">{desc}</p>
+            </button>
+        );
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
